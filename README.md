@@ -3,6 +3,8 @@
 A small Python job feed. `jobfeed/feed.py` cleans `data/jobs.json` (325 fictional posts) into a fresher-only feed,
 and `app.py` serves it over HTTP. See `ISSUE.md` for the task and `NOTES.md` for what changed.
 
+**Live API:** https://job-feed-starter-eight.vercel.app/jobs?city=Pune&q=analyst (docs: https://job-feed-starter-eight.vercel.app/docs)
+
 ## Run the tests
 ```
 pip install pytest httpx -r requirements.txt
