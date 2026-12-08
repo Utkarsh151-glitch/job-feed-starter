@@ -14,16 +14,22 @@ def _fold(text):
     return " ".join(str(text or "").split()).casefold()
 
 def normalize_city(city):
-    c = " ".join((city or "").split())
+    c = (city or "").split(",")[0]               # "Bengaluru, Karnataka" -> "Bengaluru"
+    c = " ".join(c.replace("-", " ").split())    # "navi-mumbai" -> "navi mumbai"
     return CITY_ALIASES.get(c.casefold(), c.title())
 
 def min_years(experience):
-    """Smallest number of years a post accepts. 'Fresher'/'Internship' = 0."""
+    """Smallest number of years a post accepts. 'Fresher'/'Internship'/'Up to N years' = 0."""
     e = (experience or "").lower()
     if "fresher" in e or "intern" in e:
         return 0
-    nums = re.findall(r"\d+", e)
-    return min(int(n) for n in nums) if nums else None
+    nums = [float(n) for n in re.findall(r"\d+(?:\.\d+)?", e)]   # "1.5" is one number, not 1 and 5
+    if not nums:
+        return None
+    if len(nums) == 1 and re.search(r"\bup\s*to\b", e):          # "Up to 2 years" means 0-2
+        return 0
+    low = min(nums)
+    return int(low) if low.is_integer() else low
 
 def is_fresher(job):
     """A post is for freshers if it accepts 0 or 1 years."""
@@ -49,11 +55,13 @@ def fresher_feed(jobs):
     return _clean([j for j in jobs if is_fresher(j)])
 
 def search(jobs, city=None, role_contains=None, fresher_only=True):
-    """Cleaned posts filtered by city (alias/case aware) and title substring, newest first."""
+    """Cleaned posts filtered by city (alias/case aware) and title substring, newest first.
+    city can be one name, a comma-separated string ("Pune,Remote") or a list of names."""
     out = fresher_feed(jobs) if fresher_only else _clean(jobs)
-    want_city = _fold(normalize_city(city))
-    if want_city:
-        out = [j for j in out if _fold(j["city"]) == want_city]
+    cities = [city] if isinstance(city, str) else list(city or [])
+    want_cities = {_fold(normalize_city(part)) for c in cities for part in (c or "").split(",")} - {""}
+    if want_cities:
+        out = [j for j in out if _fold(j["city"]) in want_cities]
     want_role = _fold(role_contains)
     if want_role:
         out = [j for j in out if want_role in _fold(j.get("title"))]

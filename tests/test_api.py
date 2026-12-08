@@ -17,6 +17,15 @@ def test_get_jobs_filters_and_sorts():
     dates = [j["posted_on"] for j in body["jobs"]]
     assert dates == sorted(dates, reverse=True)
 
+def test_get_jobs_several_cities():
+    def cities(params):
+        body = client.get("/jobs", params=params).json()
+        return body["count"], {j["city"] for j in body["jobs"]}
+    pune = cities({"city": "Pune"})[0]
+    remote = cities({"city": "Remote"})[0]
+    assert cities({"city": "Pune,Remote"}) == (pune + remote, {"Pune", "Remote"})
+    assert cities([("city", "Pune"), ("city", "Remote")]) == (pune + remote, {"Pune", "Remote"})
+
 def test_get_jobs_fresher_only_can_be_turned_off():
     fresher = client.get("/jobs").json()["count"]
     everything = client.get("/jobs", params={"fresher_only": "false"}).json()["count"]

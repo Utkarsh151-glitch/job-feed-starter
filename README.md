@@ -19,6 +19,7 @@ uvicorn app:app --reload
 ```
 - `GET /jobs?city=Pune&q=analyst`: fresher posts in Pune whose title contains "analyst", newest first
 - `GET /jobs?fresher_only=false`: every (deduplicated) post
+- `GET /jobs?city=Pune,Remote` or `GET /jobs?city=Pune&city=Remote`: several cities at once
 - `city` accepts aliases and any case (`bangalore`, `Bengaluru`, `GURGAON`...); `q` is a case-insensitive title match
 - Response: `{"count": 1, "jobs": [{"id": "J156", "title": "Data Analyst", "city": "Pune", ...}]}`
 - Interactive docs at `/docs`
